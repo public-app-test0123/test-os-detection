@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Redirect</title>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+  // --- アプリストアURLを設定 ---
+  const APPLE_STORE_URL = "https://apps.apple.com/jp/app/google-chrome-%E3%82%A6%E3%82%A7%E3%83%96%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6/id535886823";
+  const GOOGLE_PLAY_URL = "https://play.google.com/store/apps/details?id=com.android.chrome&hl=ja";
+
+  // --- User-Agentを取得 ---
+  const ua = navigator.userAgent.toLowerCase();
+  const lang = navigator.language || navigator.userLanguage;
+
+  console.log("User-Agent:", ua);
+  console.log("Language:", lang);
+
+  // --- OS 判定（優先） ---
+  let os = "";
+  if (/iphone|ipad|ipod/.test(ua)) {
+    os = "iOS";
+  } else if (/android/.test(ua)) {
+    os = "Android";
+  } else if (/mac os x/.test(ua)) {
+    os = "Mac";
+  } else if (/windows/.test(ua)) {
+    os = "Windows";
+  } else {
+    os = "Other";
+  }
+
+  // --- ブラウザ判定（Safari, Chromeなど） ---
+  let browser = "";
+  if (/chrome/.test(ua) && !/edg/.test(ua)) {
+    browser = "Chrome";
+  } else if (/safari/.test(ua) && !/chrome/.test(ua)) {
+    browser = "Safari";
+  } else if (/firefox/.test(ua)) {
+    browser = "Firefox";
+  } else if (/edg/.test(ua)) {
+    browser = "Edge";
+  } else {
+    browser = "Other";
+  }
+
+  console.log("Detected OS:", os);
+  console.log("Detected Browser:", browser);
+
+  // --- リダイレクト判定 ---
+  // ※ OS 判定を優先し、条件に該当しない場合のみブラウザを考慮
+  if (os === "iOS" || os === "Mac") {
+    window.location.href = APPLE_STORE_URL;
+  } else if (os === "Android") {
+    window.location.href = GOOGLE_PLAY_URL;
+  } else if (browser === "Safari") {
+    window.location.href = APPLE_STORE_URL;
+  } else if (browser === "Chrome") {
+    window.location.href = GOOGLE_PLAY_URL;
+  } else {
+    // 不明な環境の場合
+    document.body.innerHTML = "<h2>Android:</h2><a href='" + GOOGLE_PLAY_URL + "'>Google Play ストアはこちら</a><br><h2>iOS:</h2><a href='" + APPLE_STORE_URL + "'>App Storeはこちら</a>";
+  }
+
+});
+</script>
+</head>
+<body>
+<h2>判定中...</h2>
+<p>お使いのOS・ブラウザを確認しています。</p>
+</body>
+</html>
